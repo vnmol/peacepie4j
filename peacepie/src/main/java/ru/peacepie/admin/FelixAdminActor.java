@@ -6,7 +6,7 @@ import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
 import ru.peacepie.internal.felix.FelixAdmin;
-import ru.peacepie.internal.felix.PluginAdmin;
+//import ru.peacepie.internal.felix.PluginAdmin;
 import ru.peacepie.plugin.api.PeacepieMessage;
 
 public class FelixAdminActor {
@@ -17,7 +17,7 @@ public class FelixAdminActor {
     }
 
     public static Behavior<PeacepieMessage> create() {
-    	PluginAdmin pluginAdmin = new PluginAdmin();
+    	//PluginAdmin pluginAdmin = new PluginAdmin();
         return Behaviors.setup(context -> {
             FelixAdmin felixAdmin = new FelixAdmin();
             return Behaviors.receive(PeacepieMessage.class)

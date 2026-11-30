@@ -90,7 +90,7 @@ public final class PluginTest {
                     + startedBundles.size());
             System.out.println("[Peacepie] Handlers registered: " + registry.size());
 
-            PeacepieMessage message = PeacepieMessage.getMsg("Hello!", null, null, null, 0,null);
+            PeacepieMessage message = MessageFactory.getMsg("Hello!", null, null, null, 0,null);
             registry.dispatch(message);
             System.out.println("[Peacepie] All handlers executed.");
         } finally {

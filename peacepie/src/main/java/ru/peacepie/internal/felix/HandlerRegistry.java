@@ -55,7 +55,7 @@ public final class HandlerRegistry {
                     + registered.className());
             try {
                 registered.handler().handle(message);
-            } catch (RuntimeException e) {
+            } catch (Exception e) {
                 System.err.println("[Peacepie] Handler failed: "
                         + registered.className() + ": " + e.getMessage());
                 e.printStackTrace(System.err);

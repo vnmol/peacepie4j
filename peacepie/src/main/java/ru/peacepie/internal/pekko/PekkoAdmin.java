@@ -1,6 +1,8 @@
 package ru.peacepie.internal.pekko;
 
 import java.time.Duration;
+import java.util.LinkedHashMap;
+import java.util.Map;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 
@@ -78,26 +80,27 @@ public final class PekkoAdmin {
             log.info("Own cluster member is Up: {}",
                     cluster.selfMember().address());
             
-            CompletionStage<PeacepieMessage> response =
-            	    AskPattern.ask(
-            	    		systemAdminActor,
-            	        replyTo -> MessageFactory.getMsg("is_system_ready", null, null, replyTo, 5, null),
-            	        Duration.ofSeconds(5),
-            	        actorSystem.scheduler()
-            	    );
-            
-            PeacepieMessage reply = response.toCompletableFuture().join();
-            
-            System.out.println(reply);
-            
             nodeAdminActor = actorSystem.systemActorOf(
                     PeacepieAdaptorActor.create(NodeAdmin.class),
                     PeacepieConfig.CONFIG.nodeName() + "." + "node-admin",
                     Props.empty()
             );
             
-            nodeAdminActor.tell(MessageFactory.getMsg("Adaptor", null, null, null, null, null));
-           
+            Map<String, Object> body = new LinkedHashMap<>();
+            body.put("plugin_name", "start.groovy");
+            body.put("name", "starter");
+            CompletionStage<PeacepieMessage> response =
+            	    AskPattern.ask(
+            	    		nodeAdminActor,
+            	        replyTo -> MessageFactory.getMsg("create_actor", body, null, replyTo, 5, null),
+            	        Duration.ofSeconds(5),
+            	        actorSystem.scheduler()
+            	    );
+            
+            PeacepieMessage reply = response.toCompletableFuture().join();
+            
+            System.out.println(reply);            
+            
             log.info("Peacepie cluster startup completed");
             	
         } catch (InterruptedException e) {

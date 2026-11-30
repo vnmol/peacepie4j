@@ -8,7 +8,7 @@ import ru.peacepie.internal.pekko.PekkoAdmin;
 
 public class Peacepie {
 
-    Logger logger = LoggerFactory.getLogger(Peacepie.class);
+    Logger log = LoggerFactory.getLogger(Peacepie.class);
 
     private PekkoAdmin pekkoAdmin;
 
@@ -25,7 +25,7 @@ public class Peacepie {
         try {
         	BootstrapAdmin.startup(pekkoAdmin);
         } catch (Exception e) {
-        	logger.error("Bootstrap has failed", e);
+        	log.error("Bootstrap has failed", e);
         }
         
         return this;
