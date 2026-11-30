@@ -8,8 +8,8 @@ public class PeacepieMessage extends LinkedHashMap<String, Object> {
 	
 	private static final long serialVersionUID = 3423968892697389398L;
 
+
 	public static PeacepieMessage getMsg(
-            String mid,
             String command,
             Map<String, Object> body,
             Object recipient,
@@ -18,7 +18,7 @@ public class PeacepieMessage extends LinkedHashMap<String, Object> {
             String user
     ) {
 		PeacepieMessage res = new PeacepieMessage();
-		res.put("mid", mid);
+		res.put("mid", null);
 		res.put("command", command);
 		res.put("body", body);
 		res.put("recipient", recipient);

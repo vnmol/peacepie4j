@@ -6,6 +6,7 @@ import java.io.InputStreamReader;
 import java.util.concurrent.atomic.AtomicBoolean;
 
 import ru.peacepie.Peacepie;
+import ru.peacepie.utils.PeacepieConfig;
 import ru.peacepie.utils.PeacepieUtils;
 
 import org.slf4j.Logger;
@@ -15,7 +16,11 @@ public class Main {
 
     public static void main(String[] args) throws Exception {
     	
-    	PeacepieUtils.devInit(); // Пересоздание папки логов только для разработки 
+    	PeacepieConfig.CONFIG.init();
+    	
+    	if (PeacepieConfig.CONFIG.clearLogsOnStartup()) {
+        	PeacepieUtils.devInit();
+    	}
     	
         Logger logger = LoggerFactory.getLogger(Main.class);
 

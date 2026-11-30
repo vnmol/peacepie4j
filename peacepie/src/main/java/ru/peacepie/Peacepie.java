@@ -21,6 +21,7 @@ public class Peacepie {
 
         pekkoAdmin = new PekkoAdmin();
         pekkoAdmin.startup();
+        
         try {
         	BootstrapAdmin.startup(pekkoAdmin);
         } catch (Exception e) {

@@ -9,6 +9,7 @@ import java.util.Map;
 import java.util.ServiceLoader;
 
 import org.osgi.framework.Bundle;
+import org.osgi.framework.BundleContext;
 import org.osgi.framework.BundleException;
 import org.osgi.framework.Constants;
 import org.osgi.framework.FrameworkEvent;
@@ -36,6 +37,7 @@ public class FelixAdmin {
     }    
     
     private Framework framework = null;
+    private BundleContext context = null;
     private List<Bundle> startedBundles = new ArrayList<>();
     private HandlerRegistry registry = new HandlerRegistry();
     
@@ -50,6 +52,7 @@ public class FelixAdmin {
 		try {
 			framework.init();
 			framework.start();
+            context = framework.getBundleContext();
             log.info("Apache Felix is initialized");
 		} catch (BundleException e) {
 			framework = null;
@@ -88,10 +91,4 @@ public class FelixAdmin {
 	        log.warn("Interrupted while stopping Apache Felix", e);
 	    }
 	}
-	
-	@Override
-	public String toString() {
-		return "FelixAdmin []";
-	}
-
 }

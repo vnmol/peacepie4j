@@ -19,11 +19,10 @@ public final class NodeAdminActor {
     public static Behavior<PeacepieMessage> create() {
         return Behaviors.setup(context -> {
             ActorRef<PeacepieMessage> felixActor =context.spawn(FelixAdminActor.create(), "felix-admin");
-            log.info("NodeAdminActor started on node: {}",
-                    context.getSystem().name());
+            log.info("NodeAdminActor started on node: {}", context.getSystem().name());
             return Behaviors.receive(PeacepieMessage.class)
                     .onMessage(PeacepieMessage.class, msg -> {
-                        log.debug("NodeAdminActor received command: {}", msg);
+                        log.debug("NodeAdminActor received message: {}", msg);
                         return Behaviors.same();
                     })
                     .onSignal(org.apache.pekko.actor.typed.PostStop.class,

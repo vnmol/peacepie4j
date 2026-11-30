@@ -3,7 +3,6 @@ package ru.peacepie.utils;
 import java.io.IOException;
 import java.nio.file.Files;
 import java.nio.file.Path;
-import java.nio.file.Paths;
 import java.util.Comparator;
 
 public class PeacepieUtils {
@@ -30,13 +29,6 @@ public class PeacepieUtils {
 	}
 	
 	public static void devInit() throws IOException {
-		String sysLogPath = System.getProperty("log.path");
-		if (sysLogPath == null)
-			return;
-		sysLogPath = sysLogPath.strip();
-		if (sysLogPath.equals(""))
-			return;
-		recreateDirectory(Paths.get(sysLogPath));
-		
+		recreateDirectory(PeacepieConfig.CONFIG.logsPath());
 	}
 }

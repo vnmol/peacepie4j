@@ -1,12 +1,12 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <configuration>
 
-    <property name="LOG_PATH" value="${log.path:-./logs}"/>
+    <property name="LOGS_PATH" value="${logs-path:-./logs}"/>
 
     <!-- Логи библиотеки Peacepie -->
     <appender name="PEACEPIE_FILE"
               class="ch.qos.logback.core.FileAppender">
-        <file>${LOG_PATH}/peacepie.log</file>
+        <file>${LOGS_PATH}/peacepie.log</file>
         <append>true</append>
         <immediateFlush>true</immediateFlush>
         <encoder>
@@ -17,7 +17,7 @@
     <!-- Логи Apache Pekko -->
     <appender name="PEKKO_FILE"
               class="ch.qos.logback.core.FileAppender">
-        <file>${LOG_PATH}/pekko.log</file>
+        <file>${LOGS_PATH}/pekko.log</file>
         <append>true</append>
         <immediateFlush>true</immediateFlush>
         <encoder>

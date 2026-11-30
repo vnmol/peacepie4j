@@ -1,23 +1,28 @@
 package ru.peacepie.internal.pekko;
 
 import java.time.Duration;
+import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 
 import org.apache.pekko.actor.typed.ActorRef;
 import org.apache.pekko.actor.typed.ActorSystem;
 import org.apache.pekko.actor.typed.Props;
+import org.apache.pekko.actor.typed.javadsl.AskPattern;
 import org.apache.pekko.actor.typed.javadsl.Behaviors;
 import org.apache.pekko.cluster.MemberStatus;
 import org.apache.pekko.cluster.typed.Cluster;
 import org.apache.pekko.cluster.typed.ClusterSingleton;
 import org.apache.pekko.cluster.typed.SingletonActor;
-import ru.peacepie.admin.NodeAdminActor;
-import ru.peacepie.admin.SystemAdminActor;
+
+import ru.peacepie.admin.PeacepieAdaptorActor;
+import ru.peacepie.admin.SystemAdmin;
+import ru.peacepie.admin.NodeAdmin;
 import ru.peacepie.plugin.api.PeacepieMessage;
 
 import org.slf4j.Logger;
 import org.slf4j.LoggerFactory;
 
+import ru.peacepie.utils.MessageFactory;
 import ru.peacepie.utils.PeacepieConfig;
 
 
@@ -28,11 +33,11 @@ public final class PekkoAdmin {
 
     private static final long STATUS_CHECK_INTERVAL_MS = 100;
 
-    private ActorSystem<Void> actorSystem;
+    public ActorSystem<Void> actorSystem;
 
-    private Cluster cluster;
-    private ActorRef<PeacepieMessage> systemAdminActor;
-    private ActorRef<PeacepieMessage> nodeAdminActor;
+    protected Cluster cluster;
+    protected ActorRef<PeacepieMessage> systemAdminActor;
+    public ActorRef<PeacepieMessage> nodeAdminActor;
     
     
     public void startup() {
@@ -58,30 +63,43 @@ public final class PekkoAdmin {
 
             cluster = Cluster.get(actorSystem);
 
-            log.debug("Starting node-local NodeAdminActor");
-            nodeAdminActor = actorSystem.systemActorOf(
-                    NodeAdminActor.create(),
-                    "node-admin",
-                    Props.empty()
-            );
-
             log.debug("Starting cluster-wide SystemAdminActor singleton");
             systemAdminActor = ClusterSingleton.get(actorSystem).init(
                     SingletonActor.of(
-                            SystemAdminActor.create(),
+                            PeacepieAdaptorActor.create(SystemAdmin.class),
                             "system-admin"
                     )
             );
-
+ 
             log.info("Waiting for own cluster member to become Up");
 
             awaitMemberUp(PeacepieConfig.CONFIG.startupTimeout());
 
             log.info("Own cluster member is Up: {}",
                     cluster.selfMember().address());
-
+            
+            CompletionStage<PeacepieMessage> response =
+            	    AskPattern.ask(
+            	    		systemAdminActor,
+            	        replyTo -> MessageFactory.getMsg("is_system_ready", null, null, replyTo, 5, null),
+            	        Duration.ofSeconds(5),
+            	        actorSystem.scheduler()
+            	    );
+            
+            PeacepieMessage reply = response.toCompletableFuture().join();
+            
+            System.out.println(reply);
+            
+            nodeAdminActor = actorSystem.systemActorOf(
+                    PeacepieAdaptorActor.create(NodeAdmin.class),
+                    PeacepieConfig.CONFIG.nodeName() + "." + "node-admin",
+                    Props.empty()
+            );
+            
+            nodeAdminActor.tell(MessageFactory.getMsg("Adaptor", null, null, null, null, null));
+           
             log.info("Peacepie cluster startup completed");
-
+            	
         } catch (InterruptedException e) {
             Thread.currentThread().interrupt();
 
