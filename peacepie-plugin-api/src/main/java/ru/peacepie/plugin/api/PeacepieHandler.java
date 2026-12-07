@@ -1,8 +1,14 @@
 package ru.peacepie.plugin.api;
 
+public abstract class PeacepieHandler {
+	
+	protected PeacepieContext ctx;
 
-public interface PeacepieHandler {
+    protected PeacepieHandler(PeacepieContext ctx) {
+        this.ctx = ctx;
+    }
 
-    void handle(PeacepieMessage msg) throws Exception;
-
+    public abstract void handle(PeacepieMessage msg) throws Exception;
+    
+    public void stop() {}
 }

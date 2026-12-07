@@ -3,6 +3,10 @@ package ru.peacepie.plugin.api;
 import java.util.Map;
 
 public interface PeacepieContext {
+
+	void setHandler(PeacepieHandler handler);
+	
+	String getLogName();
 	
 	PeacepieMessage getMsg(
 			String command,
@@ -14,6 +18,8 @@ public interface PeacepieContext {
     );
 
 
-    void send(PeacepieMessage msg);
+    boolean send(PeacepieMessage msg);
+    
+    PeacepieMessage ask(PeacepieMessage msg);
 
 }

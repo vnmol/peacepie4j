@@ -1,13 +1,13 @@
 package ru.peacepie.plugin.echo;
 
-import ru.peacepie.plugin.api.AbstractPeacepieHandler;
 import ru.peacepie.plugin.api.PeacepieContext;
+import ru.peacepie.plugin.api.PeacepieHandler;
 import ru.peacepie.plugin.api.PeacepieMessage;
 
 /** Пример второго обработчика в том же плагине. */
-public class StatisticsHandler extends AbstractPeacepieHandler {
+public class StatisticsHandler extends PeacepieHandler {
 
-    protected StatisticsHandler(PeacepieContext ctx) {
+    public StatisticsHandler(PeacepieContext ctx) {
 		super(ctx);
 	}
 

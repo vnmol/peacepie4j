@@ -1,8 +1,6 @@
 package ru.peacepie.internal.pekko;
 
 import java.time.Duration;
-import java.util.LinkedHashMap;
-import java.util.Map;
 import java.util.concurrent.CompletionStage;
 import java.util.concurrent.TimeUnit;
 
@@ -12,6 +10,7 @@ import org.apache.pekko.actor.typed.Props;
 import org.apache.pekko.actor.typed.javadsl.AskPattern;
 import org.apache.pekko.actor.typed.javadsl.Behaviors;
 import org.apache.pekko.cluster.MemberStatus;
+import org.apache.pekko.cluster.sharding.typed.javadsl.ClusterSharding;
 import org.apache.pekko.cluster.typed.Cluster;
 import org.apache.pekko.cluster.typed.ClusterSingleton;
 import org.apache.pekko.cluster.typed.SingletonActor;
@@ -38,6 +37,7 @@ public final class PekkoAdmin {
     public ActorSystem<Void> actorSystem;
 
     protected Cluster cluster;
+    protected ClusterSharding sharding;    
     protected ActorRef<PeacepieMessage> systemAdminActor;
     public ActorRef<PeacepieMessage> nodeAdminActor;
     
@@ -64,11 +64,15 @@ public final class PekkoAdmin {
             log.debug("Initializing Pekko Cluster extension");
 
             cluster = Cluster.get(actorSystem);
+            
+            log.debug("Initializing Cluster Sharding extension");
 
+            sharding = ClusterSharding.get(actorSystem);
+            
             log.debug("Starting cluster-wide SystemAdminActor singleton");
             systemAdminActor = ClusterSingleton.get(actorSystem).init(
                     SingletonActor.of(
-                            PeacepieAdaptorActor.create(SystemAdmin.class),
+                            PeacepieAdaptorActor.create(SystemAdmin.class, null),
                             "system-admin"
                     )
             );
@@ -81,23 +85,22 @@ public final class PekkoAdmin {
                     cluster.selfMember().address());
             
             nodeAdminActor = actorSystem.systemActorOf(
-                    PeacepieAdaptorActor.create(NodeAdmin.class),
+                    PeacepieAdaptorActor.create(NodeAdmin.class, null),
                     PeacepieConfig.CONFIG.nodeName() + "." + "node-admin",
                     Props.empty()
             );
             
-            Map<String, Object> body = new LinkedHashMap<>();
-            body.put("plugin_name", "start.groovy");
-            body.put("name", "starter");
             CompletionStage<PeacepieMessage> response =
             	    AskPattern.ask(
             	    		nodeAdminActor,
-            	        replyTo -> MessageFactory.getMsg("create_actor", body, null, replyTo, 5, null),
-            	        Duration.ofSeconds(5),
+            	        replyTo -> MessageFactory.getMsg("start", null, null, replyTo, null, null),
+            	        Duration.ofSeconds(2),
             	        actorSystem.scheduler()
             	    );
-            
-            PeacepieMessage reply = response.toCompletableFuture().join();
+            PeacepieMessage reply = null;
+            try {
+            	reply = response.toCompletableFuture().join();
+            } catch (Exception e) {}
             
             System.out.println(reply);            
             
@@ -110,10 +113,7 @@ public final class PekkoAdmin {
 
             stopAfterStartupFailure();
 
-            throw new IllegalStateException(
-                    "Interrupted while waiting for cluster member to become Up",
-                    e
-            );
+            throw new IllegalStateException("Interrupted while waiting for cluster member to become Up", e);
 
         } catch (RuntimeException e) {
             log.error("Failed to start Peacepie cluster", e);
@@ -199,6 +199,7 @@ public final class PekkoAdmin {
 
         actorSystem = null;
         cluster = null;
+        sharding = null;
         systemAdminActor = null;
         nodeAdminActor = null;
 
@@ -215,6 +216,7 @@ public final class PekkoAdmin {
 
             actorSystem = null;
             cluster = null;
+            sharding = null;
             systemAdminActor = null;
             nodeAdminActor = null;
         }

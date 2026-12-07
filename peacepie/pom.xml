@@ -50,6 +50,12 @@
 		</dependency>
 
 		<dependency>
+			<groupId>org.apache.pekko</groupId>
+			<artifactId>pekko-cluster-sharding-typed_2.13</artifactId>
+			<version>${pekko.version}</version>
+		</dependency>
+
+		<dependency>
 			<groupId>org.apache.felix</groupId>
 			<artifactId>org.apache.felix.framework</artifactId>
 			<version>7.0.5</version>

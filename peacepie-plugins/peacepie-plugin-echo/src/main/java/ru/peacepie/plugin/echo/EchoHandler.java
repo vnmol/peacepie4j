@@ -1,12 +1,12 @@
 package ru.peacepie.plugin.echo;
 
-import ru.peacepie.plugin.api.AbstractPeacepieHandler;
 import ru.peacepie.plugin.api.PeacepieContext;
+import ru.peacepie.plugin.api.PeacepieHandler;
 import ru.peacepie.plugin.api.PeacepieMessage;
 
-public class EchoHandler extends AbstractPeacepieHandler {
+public class EchoHandler extends PeacepieHandler {
 
-    protected EchoHandler(PeacepieContext ctx) {
+    public EchoHandler(PeacepieContext ctx) {
 		super(ctx);
 	}
 

@@ -6,6 +6,7 @@ import java.util.List;
 
 import org.osgi.framework.Bundle;
 
+import ru.peacepie.plugin.api.PeacepieContext;
 import ru.peacepie.plugin.api.PeacepieHandler;
 import ru.peacepie.plugin.api.PeacepieMessage;
 
@@ -38,9 +39,8 @@ public final class HandlerRegistry {
                         + PeacepieHandler.class.getName());
             }
 
-            // Создаём новый объект для каждой записи в заголовке.
             PeacepieHandler instance = (PeacepieHandler) handlerType
-                    .getConstructor().newInstance();
+                    .getConstructor(PeacepieContext.class).newInstance(new SimplePeacepieContext());
             handlers.add(new RegisteredHandler(bundle, className, instance));
             System.out.println("[Peacepie] Handler registered: "
                     + bundle.getSymbolicName() + " -> " + className);
